@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planificador Financiero" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>Planificador Financiero por Etapas · Personal & PYMEs</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-elev: #111b2e;
+      --bg-card: #152238;
+      --bg-input: #0d1626;
+      --border: #243554;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --c-gustos: #f59e0b;
+      --c-reinv: #8b5cf6;
+      --c-liq: #06b6d4;
+      --c-bolsa: #10b981;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #dbe3ef;
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #334155;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(56px + env(safe-area-inset-bottom));
+    }
+
+    /* Compact single-row topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 0.98rem; font-weight: 700; line-height: 1.2; }
+    .brand-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
+    .save-pill {
+      font-size: 0.71rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success);
+    }
+
+    .top-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 12px; min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #042117; font-weight: 700; }
+    .btn-success:hover { opacity: 0.92; }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.35); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; min-height: 32px; font-size: 0.76rem; }
+    .btn-xs { padding: 4px 8px; min-height: 28px; font-size: 0.72rem; }
+
+    select.select-inline, input.input-inline {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 7px 9px; min-height: 36px;
+      font-size: 0.8rem; color: var(--text);
+    }
+
+    /* Horizontal scrollable tabs for mobile & tablet */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--bg-elev); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      border-color: rgba(59, 130, 246, 0.38);
+      color: var(--primary);
+    }
+
+    /* STRICT TAB ISOLATION */
+    .tab-panel { display: none !important; }
+    .tab-panel.active { display: flex !important; flex-direction: column; gap: 14px; }
+
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+      .topbar { padding: 10px 12px; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      margin-bottom: 11px; flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .card-sub { margin: 2px 0 0; font-size: 0.77rem; color: var(--text-muted); }
+
+    .kpi-label { font-size: 0.73rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.42rem; font-weight: 800; margin: 5px 0 2px; letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warn-soft); color: var(--warn); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-purple { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.16); color: #22d3ee; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field label { font-size: 0.77rem; font-weight: 600; color: var(--text-soft); }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 11px; min-height: 40px;
+      font-size: 0.88rem; color: var(--text);
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
+    .field-hint { font-size: 0.73rem; color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: var(--bg-input); border: 1px solid var(--border-soft); overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .callout {
+      border-radius: 12px; padding: 11px 13px; font-size: 0.81rem;
+      border: 1px solid var(--border); background: var(--bg-input);
+    }
+    .callout-info { border-color: rgba(59, 130, 246, 0.35); background: var(--primary-soft); }
+    .callout-warn { border-color: rgba(245, 158, 11, 0.35); background: var(--warn-soft); }
+    .callout-success { border-color: rgba(16, 185, 129, 0.35); background: var(--success-soft); }
+
+    .stage-pills {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px;
+    }
+    .stage-pill {
+      text-align: left; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer;
+    }
+    .stage-pill.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary) inset;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    .bucket-card {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary); border-radius: 12px; padding: 12px 13px;
+    }
+    .bucket-card h4 { margin: 0 0 4px; font-size: 0.89rem; display: flex; justify-content: space-between; align-items: center; }
+    .bucket-card .b-amount { font-size: 1.2rem; font-weight: 800; margin: 3px 0 5px; }
+    .bucket-card .b-desc { font-size: 0.76rem; color: var(--text-muted); margin: 0; }
+    .bucket-card .b-not { font-size: 0.73rem; color: var(--text-soft); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+
+    .biz-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px;
+    }
+    .biz-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 10px; background: var(--bg-input); border: 1px solid var(--border-soft);
+      border-radius: 9px; font-size: 0.8rem;
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 9px 9px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); font-weight: 700; background: var(--bg-input); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Modals: strictly non-blocking when closed */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
+      display: none; pointer-events: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; pointer-events: auto; }
+    .modal {
+      width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 1rem; }
+    .modal-foot {
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+      margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--border);
+    }
+
+    .svg-box { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .toast {
+      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); right: 16px; left: 16px;
+      max-width: 420px; margin: 0 auto;
+      background: var(--bg-elev); border: 1px solid var(--primary); color: var(--text);
+      padding: 11px 15px; border-radius: 12px; box-shadow: var(--shadow);
+      font-size: 0.82rem; font-weight: 600; z-index: 1200;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 9px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 0.77rem; }
+    .empty-state {
+      text-align: center; padding: 24px 14px; color: var(--text-muted);
+      border: 1px dashed var(--border); border-radius: 12px; font-size: 0.84rem;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">PF</div>
+        <div>
+          <h1 id="appTitle">Planificador Financiero</h1>
+          <div class="brand-meta">
+            <span class="brand-sub">Plantilla Editable · Personal & PYMEs</span>
+            <span id="saveStatus" class="save-pill">✓ Guardado automático</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <select id="activeMonthSelect" class="select-inline" title="Mes activo"></select>
+        <select id="activeStageSelect" class="select-inline" title="Etapa de vida activa"></select>
+        <button type="button" class="btn btn-primary" id="btnQuickIncome">+ Ingreso Puntual</button>
+        <button type="button" class="btn btn-success" id="btnSaveNow">Guardar</button>
+        <button type="button" class="btn" id="btnInstallApp">Instalar App</button>
+        <button type="button" class="btn" id="btnBackupModal">Respaldo</button>
+        <button type="button" class="btn" id="btnConfigModal">Config</button>
+        <button type="button" class="btn" id="btnTheme">Tema</button>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="resumen">Resumen Global</button>
+      <button type="button" class="tab-btn" data-tab="personal">Finanzas Personales</button>
+      <button type="button" class="tab-btn" data-tab="liquidez">Metas de Liquidez</button>
+      <button type="button" class="tab-btn" data-tab="empresas">Empresas y PYMEs</button>
+      <button type="button" class="tab-btn" data-tab="registro">Registro de Depósitos</button>
+      <button type="button" class="tab-btn" data-tab="guia">Guía y Dónde Guardar</button>
+    </nav>
+
+    <!-- TAB 1: RESUMEN GLOBAL (ONLY PLACE WITH CHARTS) -->
+    <section id="tab-resumen" class="tab-panel active">
+      <div class="grid-4" id="summaryKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Distribución Acumulada · Finanzas Personales</h3>
+              <p class="card-sub">Depósitos reales vs. objetivo de tu etapa activa</p>
+            </div>
+            <span id="activeStageTag" class="badge badge-blue"></span>
+          </div>
+          <div id="donutContainer" class="svg-box"></div>
+          <div id="bucketCompareList" class="stack-sm" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Simulador de Proyección por Etapas</h3>
+              <p class="card-sub">Crecimiento estimado de tu Bolsa Indexada a lo largo de tus etapas</p>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:9px; margin-bottom:10px;">
+            <div class="field" style="margin:0;">
+              <label>Ingreso mensual hoy (<span class="cur-sym">$</span>)</label>
+              <input type="number" id="simIncome" min="0" step="10000" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Retorno real bolsa (%/año)</label>
+              <input type="number" id="simReturn" min="1" max="15" step="0.5" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Crecimiento ingresos (%/año)</label>
+              <input type="number" id="simGrowth" min="0" max="25" step="1" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Horizonte (años)</label>
+              <input type="number" id="simYears" min="5" max="50" step="1" />
+            </div>
+          </div>
+          <div id="projectionChart" class="svg-box"></div>
+          <div id="projectionStats" class="grid-2" style="gap:9px; margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Control Trimestral de Rebalse · Reinversión</h3>
+            <p class="card-sub">Si al cerrar el trimestre no usaste todo tu presupuesto de Reinversión en algo con retorno claro, traspásalo a Bolsa Indexada o Liquidez.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trimestre</th>
+                <th class="num">Asignado</th>
+                <th class="num">Usado / Depositado</th>
+                <th class="num">Sobrante rebalse</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="quarterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FINANZAS PERSONALES -->
+    <section id="tab-personal" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Etapas de Vida y Porcentajes</h3>
+            <p class="card-sub">Toca una etapa para cambiar tus porcentajes al instante sin borrar tu historial</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnEditStages">Editar etapas y años</button>
+        </div>
+        <div id="stagePills" class="stage-pills"></div>
+      </div>
+
+      <div id="gustosCapBanner" class="card"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Ingreso Mensual o Sueldo (<span class="active-month-label"></span>)</h3>
+              <p class="card-sub">Para ingresos puntuales a mitad de mes, también puedes usar "+ Ingreso Puntual" arriba</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="personalIncomeInput">Monto personal neto a repartir (<span class="cur-sym">$</span>)</label>
+            <input type="number" id="personalIncomeInput" min="0" step="1000" placeholder="Ej: 400000" />
+          </div>
+          <div class="grid-2" style="gap:9px;">
+            <div class="field">
+              <label for="personalSourceSelect">Fuente</label>
+              <select id="personalSourceSelect">
+                <option value="Sueldo / Trabajo">Sueldo / Trabajo</option>
+                <option value="Retiro PYME / Empresa">Retiro PYME / Empresa</option>
+                <option value="Freelance / Servicios">Freelance / Servicios</option>
+                <option value="Clases / Tutorías">Clases / Tutorías</option>
+                <option value="Beca / Otro">Beca / Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="personalCapToggle">Aplicar cupo mensual de Gustos</label>
+              <select id="personalCapToggle">
+                <option value="yes">Sí, respetar tope mensual restante</option>
+                <option value="no">No, usar % completo</option>
+              </select>
+            </div>
+          </div>
+          <div id="personalPreviewBox" class="callout callout-info" style="margin-bottom:11px;"></div>
+          <div class="row-gap">
+            <button type="button" class="btn btn-primary" id="btnRegisterPersonalSplit">Registrar reparto en Depósitos</button>
+            <button type="button" class="btn" id="btnSaveMonthlyTarget">Solo guardar ingreso planificado</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Tus 4 Cubetas en esta Etapa</h3>
+              <p class="card-sub" id="activeStageDescBox"></p>
+            </div>
+          </div>
+          <div id="personalBucketsExplain" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Planilla Mensual (Planificado vs. Real)</h3>
+            <p class="card-sub">Seguimiento mes a mes de tus transferencias completadas</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th class="num">Planificado</th>
+                <th class="num">Gustos</th>
+                <th class="num">Reinversión</th>
+                <th class="num">Liquidez</th>
+                <th class="num">Bolsa</th>
+                <th class="num">Depositado Real</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: METAS DE LIQUIDEZ -->
+    <section id="tab-liquidez" class="tab-panel">
+      <div class="callout callout-info">
+        <strong>¿Qué es la cubeta de Liquidez?</strong> Dinero <strong>seguro y disponible rápido</strong> (no va a acciones volátiles). Sirve para tu fondo de emergencia y metas concretas de corto, mediano o largo plazo. Al completarlas, baja el % de Liquidez y pásalo a <strong>Bolsa Indexada</strong>.
+      </div>
+      <div class="grid-3" id="liquidityKpis"></div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Tus Metas de Liquidez</h3>
+            <p class="card-sub">Define tus objetivos, plazos, montos e instrumento donde los guardas</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddGoal">+ Nueva Meta</button>
+        </div>
+        <div id="goalsList" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EMPRESAS Y PYMES -->
+    <section id="tab-empresas" class="tab-panel">
+      <div class="callout callout-info">
+        <strong>Separación Empresa vs. Persona:</strong> Cada venta o ingreso que entra a una empresa se divide primero en sus cubetas internas (Operación, Marketing y Reserva). <strong>Solo la cubeta de Retiro Personal</strong> sale hacia tus Finanzas Personales: puedes enviarla al instante o acumularla durante el mes y cobrarte todo junto a fin de mes.
+      </div>
+      <div class="row-between">
+        <div>
+          <h3 style="margin:0; font-size:0.98rem;">Tus Empresas, PYMEs y Fuentes de Ingreso</h3>
+          <p class="muted small" style="margin:2px 0 0;">Agrega todas las que quieras, edita sus porcentajes y registra ventas durante el mes.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnNewBusiness">+ Nueva Empresa / PYME</button>
+      </div>
+      <div id="businessesGrid" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 5: REGISTRO DE DEPÓSITOS -->
+    <section id="tab-registro" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Registrar Depósito Manual</h3>
+            <p class="card-sub">Anota cualquier transferencia real a tu cuenta de ahorro, fondo mutuo o bróker</p>
+          </div>
+        </div>
+        <form id="manualDepositForm" class="grid-4" style="align-items:end;">
+          <div class="field" style="margin:0;">
+            <label>Fecha</label>
+            <input type="date" id="depDate" required />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Mes</label>
+            <select id="depMonth"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Fuente</label>
+            <input type="text" id="depSource" placeholder="Ej: Sueldo, Venta, Freelance" required />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Cubeta</label>
+            <select id="depBucket">
+              <option value="gustos">Gustos y Gastos</option>
+              <option value="reinversion">Reinversión</option>
+              <option value="liquidez">Liquidez</option>
+              <option value="bolsa">Bolsa Indexada</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Meta de liquidez (opcional)</label>
+            <select id="depGoalId"></select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Instrumento</label>
+            <input type="text" id="depInstrument" placeholder="Ej: Cuenta UF, Money Market, ETF" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Monto (<span class="cur-sym">$</span>)</label>
+            <input type="number" id="depAmount" min="1" step="100" required placeholder="Ej: 50000" />
+          </div>
+          <div class="field" style="margin:0;">
+            <button type="submit" class="btn btn-primary" style="min-height:40px;">Guardar depósito</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Historial de Depósitos</h3>
+            <p class="card-sub">Filtra por mes o cubeta y exporta a CSV</p>
+          </div>
+          <div class="row-gap">
+            <select id="filterMonth" class="select-inline"></select>
+            <select id="filterBucket" class="select-inline">
+              <option value="all">Todas las cubetas</option>
+              <option value="gustos">Gustos</option>
+              <option value="reinversion">Reinversión</option>
+              <option value="liquidez">Liquidez</option>
+              <option value="bolsa">Bolsa Indexada</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btnExportCsv">Exportar CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Mes</th>
+                <th>Fuente</th>
+                <th>Cubeta</th>
+                <th>Instrumento / Meta</th>
+                <th class="num">Monto</th>
+                <th class="num">Ref. USD</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="depositsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: GUÍA Y DÓNDE GUARDAR -->
+    <section id="tab-guia" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Mapa Rápido: Qué es y qué NO es cada cubeta</h3>
+            <p class="card-sub">Cada peso tiene un trabajo específico para no mezclar ahorro, negocio e inversión</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cubeta</th>
+                <th>Qué ES</th>
+                <th>Qué NO es</th>
+                <th>Horizonte</th>
+                <th>Dónde guardarla</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-amber">Gustos</span></td>
+                <td>Vida social, salidas, transporte, ocio y consumo personal.</td>
+                <td>No debe crecer sin freno cuando suben tus ingresos (usa tope fijo).</td>
+                <td>Este mes</td>
+                <td>Cuenta corriente o débito.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-purple">Reinversión</span></td>
+                <td>Cursos, idiomas, herramientas, certificaciones o capital semilla propio.</td>
+                <td><strong>No es bolsa ni acciones.</strong> Si sobra al cierre del trimestre, rebalsa.</td>
+                <td>Corto – Mediano</td>
+                <td>Subcuenta separada o Money Market hasta usarla.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-cyan">Liquidez</span></td>
+                <td>Colchón de emergencia + pista de despegue para metas con fecha clara.</td>
+                <td><strong>No es renta variable ni cripto.</strong> Prioriza seguridad y disponibilidad.</td>
+                <td>Inmediato – 5 años</td>
+                <td>Cuenta Ahorro UF/Reajustable, Money Market o Depósito a Plazo.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-green">Bolsa Indexada</span></td>
+                <td>ETFs / fondos indexados (S&amp;P 500 o global) diversificados en cientos de empresas.</td>
+                <td><strong>No es cuenta de ahorro</strong> ni trading diario. Crece por interés compuesto.</td>
+                <td>10 – 40 años</td>
+                <td>Bróker regulado o administradora de fondos de bajo costo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Dónde empezar a guardar la Liquidez (Comparativa simple)</h3>
+            <p class="card-sub">Elige 1 o 2 opciones simples de bajo riesgo según cuándo vas a necesitar ese dinero</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Instrumento</th>
+                <th>Disponibilidad</th>
+                <th>Riesgo</th>
+                <th>Ventaja principal</th>
+                <th>Ideal para...</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cuenta de Ahorro en UF / Reajustable</strong></td>
+                <td>Alta (según giros permitidos)</td>
+                <td>Muy bajo</td>
+                <td>Fácil de abrir en tu banco y protege tu dinero contra la inflación.</td>
+                <td>Empezar hoy tu fondo de emergencia o ahorrar metas a 1–3 años.</td>
+              </tr>
+              <tr>
+                <td><strong>Fondo Mutuo Money Market</strong></td>
+                <td>Muy alta (rescate en 24 h hábiles)</td>
+                <td>Muy bajo</td>
+                <td>Aportes y retiros flexibles desde montos bajos con rendimiento estable.</td>
+                <td>Colchón operativo y dinero de Reinversión esperando oportunidad.</td>
+              </tr>
+              <tr>
+                <td><strong>Depósito a Plazo (DAP)</strong></td>
+                <td>Media (30, 60, 90 o 365 días)</td>
+                <td>Muy bajo</td>
+                <td>Tasa conocida desde el día 1 y evita la tentación de gastarlo antes.</td>
+                <td>Metas de mediano plazo con fecha definida.</td>
+              </tr>
+              <tr>
+                <td><strong>Cuenta o Fondo en USD</strong></td>
+                <td>Media – Alta</td>
+                <td>Bajo – Medio (tipo de cambio)</td>
+                <td>Te protege ante subidas del dólar si tu meta se paga en el extranjero.</td>
+                <td>Estudios, posgrado o mudanza fuera del país.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: INGRESO PUNTUAL -->
+  <div id="modalQuickIncome" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>+ Registrar Ingreso Puntual (Planificador Financiero)</h3>
+        <button type="button" class="btn btn-xs" data-close="modalQuickIncome">Cerrar</button>
+      </div>
+      <div class="field">
+        <label>¿A dónde entra este dinero?</label>
+        <select id="qiType">
+          <option value="personal">Ingreso Puntual Personal (clases, freelance, bono, extra)</option>
+          <option value="business">Venta / Ingreso Puntual de una Empresa o PYME</option>
+        </select>
+      </div>
+      <div id="qiBizWrap" class="field hidden">
+        <label>Selecciona la Empresa / PYME</label>
+        <select id="qiBizSelect"></select>
+      </div>
+      <div class="grid-2" style="gap:9px;">
+        <div class="field">
+          <label>Monto recibido (<span class="cur-sym">$</span>)</label>
+          <input type="number" id="qiAmount" min="1" step="500" placeholder="Ej: 25000" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="qiDate" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Concepto / Descripción</label>
+        <input type="text" id="qiConcept" placeholder="Ej: Clase particular, venta de guía, trabajo puntual" />
+      </div>
+      <div id="qiPersonalModeWrap" class="field">
+        <label>¿Cómo distribuirlo?</label>
+        <select id="qiPersonalMode">
+          <option value="split">Repartir automático según mi etapa (respetando tope de Gustos)</option>
+          <option value="liquidez">Enviar 100% directo a Liquidez</option>
+          <option value="bolsa">Enviar 100% directo a Bolsa Indexada</option>
+          <option value="reinversion">Enviar 100% directo a Reinversión</option>
+          <option value="gustos">Enviar 100% directo a Gustos</option>
+        </select>
+      </div>
+      <div id="qiBizModeWrap" class="field hidden">
+        <label>¿Qué hacer con la parte de Retiro Personal?</label>
+        <select id="qiBizMode">
+          <option value="accumulate">Acumular en la empresa para retirarlo todo junto a fin de mes</option>
+          <option value="instant">Transferirlo ahora mismo a mis Finanzas Personales</option>
+        </select>
+      </div>
+      <div id="qiPreview" class="callout callout-info">Escribe un monto para ver el cálculo exacto.</div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalQuickIncome">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmQuickIncome">Registrar y Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR APP -->
+  <div id="modalInstall" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Instalar como App (Android, iPhone, iPad y Windows)</h3>
+        <button type="button" class="btn btn-xs" data-close="modalInstall">Cerrar</button>
+      </div>
+      <div id="installNativeBox" class="callout callout-success hidden" style="margin-bottom:12px;">
+        <strong>¡Instalación directa disponible!</strong>
+        <p class="small" style="margin:4px 0 8px;">Tu navegador permite instalar esta app en un toque con ícono propio y modo sin internet.</p>
+        <button type="button" class="btn btn-primary" id="btnTriggerNativeInstall">Instalar ahora en mi dispositivo</button>
+      </div>
+      <div class="stack-sm">
+        <div class="callout callout-info">
+          <strong>iPhone / iPad (iOS · Safari):</strong><br/>
+          1. Abre este enlace directamente en <strong>Safari</strong> (no dentro de WhatsApp).<br/>
+          2. Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).<br/>
+          3. Selecciona <strong>Agregar a inicio</strong> y confirma. Se abrirá a pantalla completa como app nativa.
+        </div>
+        <div class="callout">
+          <strong>Celular o Tablet Android (Chrome):</strong><br/>
+          1. Abre este enlace en <strong>Google Chrome</strong>.<br/>
+          2. Toca el menú de <strong>3 puntos</strong> arriba a la derecha.<br/>
+          3. Elige <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.
+        </div>
+        <div class="callout">
+          <strong>Windows / Mac (Chrome o Edge):</strong><br/>
+          1. Haz clic en el ícono de <strong>Instalar</strong> en la barra de direcciones (o Menú → Aplicaciones → Instalar este sitio como app).<br/>
+          2. Luego ancla el ícono a tu barra de tareas.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close="modalInstall">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIG -->
+  <div id="modalConfig" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Configuración Global</h3>
+        <button type="button" class="btn btn-xs" data-close="modalConfig">Cerrar</button>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Nombre de la app</label>
+          <input type="text" id="cfgTitle" />
+        </div>
+        <div class="field">
+          <label>Tu edad actual</label>
+          <input type="number" id="cfgAge" min="14" max="90" />
+        </div>
+        <div class="field">
+          <label>Moneda principal</label>
+          <select id="cfgCurrency">
+            <option value="CLP|$">Peso Chileno (CLP · $)</option>
+            <option value="USD|US$">Dólar (USD · US$)</option>
+            <option value="EUR|€">Euro (EUR · €)</option>
+            <option value="MXN|$">Peso Mexicano (MXN · $)</option>
+            <option value="ARS|$">Peso Argentino (ARS · $)</option>
+            <option value="COP|$">Peso Colombiano (COP · $)</option>
+            <option value="PEN|S/">Sol Peruano (PEN · S/)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tipo de cambio referencial (por 1 USD)</label>
+          <input type="number" id="cfgUsdRate" min="0.01" step="1" />
+        </div>
+        <div class="field">
+          <label>Tope fijo mensual de Gustos</label>
+          <input type="number" id="cfgGustosCap" min="0" step="5000" />
+        </div>
+        <div class="field">
+          <label>Destino del excedente de Gustos</label>
+          <select id="cfgOverflowTarget">
+            <option value="bolsa">Bolsa Indexada (recomendado)</option>
+            <option value="liquidez">Liquidez (acelerar metas)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalConfig">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveConfig">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT STAGES -->
+  <div id="modalStages" class="modal-backdrop">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-head">
+        <h3>Editar Etapas de Vida, Plazos y Porcentajes</h3>
+        <button type="button" class="btn btn-xs" data-close="modalStages">Cerrar</button>
+      </div>
+      <div id="stagesEditorList" class="stack-sm"></div>
+      <div style="margin-top:10px;">
+        <button type="button" class="btn btn-sm" id="btnAddStageRow">+ Agregar etapa</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalStages">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveStages">Guardar etapas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GOAL -->
+  <div id="modalGoal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalGoalTitle">Meta de Liquidez</h3>
+        <button type="button" class="btn btn-xs" data-close="modalGoal">Cerrar</button>
+      </div>
+      <input type="hidden" id="goalEditId" />
+      <div class="field">
+        <label>Nombre de la meta</label>
+        <input type="text" id="goalName" placeholder="Ej: Fondo de Emergencia, Posgrado, Viaje, Pie vivienda" />
+      </div>
+      <div class="grid-2" style="gap:9px;">
+        <div class="field">
+          <label>Horizonte</label>
+          <select id="goalHorizon">
+            <option value="Corto plazo (< 1 año)">Corto plazo (&lt; 1 año)</option>
+            <option value="Mediano plazo (1 a 5 años)">Mediano plazo (1 a 5 años)</option>
+            <option value="Largo plazo (5+ años)">Largo plazo (5+ años)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Año objetivo</label>
+          <input type="number" id="goalTargetYear" min="2025" max="2080" />
+        </div>
+        <div class="field">
+          <label>Monto objetivo (<span class="cur-sym">$</span>)</label>
+          <input type="number" id="goalTargetAmount" min="1" step="10000" />
+        </div>
+        <div class="field">
+          <label>Peso % dentro de Liquidez</label>
+          <input type="number" id="goalWeight" min="0" max="100" step="5" value="50" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Instrumento sugerido</label>
+        <input type="text" id="goalInstrument" placeholder="Ej: Cuenta Ahorro UF / Money Market / DAP" />
+      </div>
+      <div class="field">
+        <label>Notas</label>
+        <input type="text" id="goalNotes" />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalGoal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveGoal">Guardar meta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUSINESS -->
+  <div id="modalBiz" class="modal-backdrop">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-head">
+        <h3 id="modalBizTitle">Empresa / PYME</h3>
+        <button type="button" class="btn btn-xs" data-close="modalBiz">Cerrar</button>
+      </div>
+      <input type="hidden" id="bizEditId" />
+      <div class="row-gap" style="margin-bottom:10px;">
+        <span class="small muted">Plantillas:</span>
+        <button type="button" class="btn btn-xs" id="tplDigital">Digital (15/25/20/40)</button>
+        <button type="button" class="btn btn-xs" id="tplFisico">Físico (35/15/20/30)</button>
+        <button type="button" class="btn btn-xs" id="tplFreelance">Freelance (10/10/15/65)</button>
+      </div>
+      <div class="grid-2" style="gap:9px;">
+        <div class="field">
+          <label>Nombre de la empresa / PYME</label>
+          <input type="text" id="bizName" placeholder="Ej: Mi Tienda, Agencia Freelance..." />
+        </div>
+        <div class="field">
+          <label>Descripción corta</label>
+          <input type="text" id="bizDesc" placeholder="Qué vende o produce" />
+        </div>
+      </div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong class="small">Cubetas internas (deben sumar 100%)</strong>
+        <span id="bizSumBadge" class="badge badge-green">Total: 100%</span>
+      </div>
+      <div id="bizBucketsEditor" class="stack-sm"></div>
+      <div style="margin-top:9px;">
+        <button type="button" class="btn btn-xs" id="btnAddBizBucket">+ Agregar cubeta</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalBiz">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveBiz">Guardar empresa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP -->
+  <div id="modalBackup" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Respaldo y Sincronización Manual (JSON / CSV)</h3>
+        <button type="button" class="btn btn-xs" data-close="modalBackup">Cerrar</button>
+      </div>
+      <div class="stack-sm">
+        <div class="callout callout-info">
+          <strong>Guardado persistente activo:</strong> Al abrir esta app desde su enlace HTTPS o instalada en tu celular/tablet, tus cambios se guardan automáticamente en la memoria persistente del dispositivo (<code>localStorage</code> + <code>IndexedDB</code>). Usa los respaldos JSON para mover tus datos entre celular, tablet y computador.
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="row-between">
+            <div>
+              <strong class="small">Exportar Respaldo Completo (.json)</strong>
+              <p class="small muted" style="margin:2px 0 0;">Guarda todos tus depósitos, metas, etapas y empresas.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btnExportJson">Descargar JSON</button>
+          </div>
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="row-between">
+            <div>
+              <strong class="small">Importar Respaldo (.json)</strong>
+              <p class="small muted" style="margin:2px 0 0;">Restaura tus datos desde otro dispositivo.</p>
+            </div>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Cargar JSON
+              <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="card" style="padding:12px; border-color:rgba(239,68,68,0.3);">
+          <div class="row-between">
+            <div>
+              <strong class="small" style="color:var(--danger);">Reiniciar datos</strong>
+              <p class="small muted" style="margin:2px 0 0;">Borra los registros y vuelve a la configuración inicial.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" id="btnResetAll">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="modalBackup">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const STORAGE_KEY = "planificador_financiero_compartible_pwa_v1";
+      const IDB_NAME = "PlanificadorCompartiblePWA";
+      const BACKUP_PREFIX = "respaldo_planificador_financiero";
+      const DEFAULT_STAGES = [{"id": "etapa-1", "name": "Carrera Universitaria", "startAge": 18, "endAge": 23, "desc": "Carrera de 5 años con costos fijos bajos e ingresos variables. Prioridad: hábitos, fondo de emergencia y primeros aportes a bolsa.", "gustos": 35, "reinversion": 25, "liquidez": 30, "bolsa": 10}, {"id": "etapa-2", "name": "Primeros Años Profesionales", "startAge": 23, "endAge": 30, "desc": "Independencia y primer empleo o emprendimiento estable. Controla gastos fijos mientras cumples metas de mediano plazo y subes bolsa.", "gustos": 45, "reinversion": 20, "liquidez": 20, "bolsa": 15}, {"id": "etapa-3", "name": "Consolidación y Aceleración", "startAge": 30, "endAge": 45, "desc": "Mayor crecimiento de ingresos. Mantener los gastos estables permite acelerar fuerte tu cartera diversificada y proyectos.", "gustos": 40, "reinversion": 15, "liquidez": 10, "bolsa": 35}, {"id": "etapa-4", "name": "Libertad Financiera", "startAge": 45, "endAge": 85, "desc": "Preservación y disfrute patrimonial. Prioridad en cartera diversificada que genere flujo sin depender 100% de tus horas.", "gustos": 30, "reinversion": 10, "liquidez": 10, "bolsa": 50}];
+      const DEFAULT_GOALS = [{"id": "goal-emergencia", "name": "Fondo de Emergencia (3 a 6 meses)", "horizon": "Corto plazo (< 1 año)", "targetYear": 2027, "targetAmount": 1500000, "weight": 50, "instrument": "Cuenta de Ahorro Remunerada / Money Market", "notes": "Base intocable para imprevistos y tranquilidad financiera."}, {"id": "goal-mediano", "name": "Meta de Mediano Plazo (Independencia / Posgrado / Viaje)", "horizon": "Mediano plazo (1 a 5 años)", "targetYear": 2030, "targetAmount": 3500000, "weight": 50, "instrument": "Cuenta de Ahorro Reajustable / Depósito a Plazo", "notes": "Edita el nombre, año y monto según tu objetivo."}];
+      const DEFAULT_BUSINESSES = [];
+      const DEFAULT_TITLE = "Planificador Financiero";
+      const DEFAULT_AGE = 19;
+
+      const MONTHS = [
+        'Ene 2026','Feb 2026','Mar 2026','Abr 2026','May 2026','Jun 2026',
+        'Jul 2026','Ago 2026','Sep 2026','Oct 2026','Nov 2026','Dic 2026',
+        'Ene 2027','Feb 2027','Mar 2027','Abr 2027','May 2027','Jun 2027',
+        'Jul 2027','Ago 2027','Sep 2027','Oct 2027','Nov 2027','Dic 2027',
+        'Ene 2028','Feb 2028','Mar 2028','Abr 2028','May 2028','Jun 2028',
+        'Jul 2028','Ago 2028','Sep 2028','Oct 2028','Nov 2028','Dic 2028'
+      ];
+
+      let deferredInstallPrompt = null;
+
+      function createCleanState() {
+        const now = new Date();
+        const names = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+        const cur = names[now.getMonth()] + ' ' + now.getFullYear();
+        return {
+          config: {
+            title: DEFAULT_TITLE,
+            age: DEFAULT_AGE,
+            currencyCode: 'CLP',
+            currencySymbol: '$',
+            usdRate: 950,
+            gustosCap: 150000,
+            overflowTarget: 'bolsa',
+            theme: 'dark'
+          },
+          activeMonth: MONTHS.includes(cur) ? cur : 'Dic 2026',
+          activeStageId: DEFAULT_STAGES[0].id,
+          stages: JSON.parse(JSON.stringify(DEFAULT_STAGES)),
+          liquidityGoals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+          businesses: JSON.parse(JSON.stringify(DEFAULT_BUSINESSES)),
+          monthlyPlans: {},
+          deposits: [],
+          simulator: { income: 400000, returnRate: 7, incomeGrowth: 8, years: 25 }
+        };
+      }
+
+      function mergeState(parsed) {
+        const base = createCleanState();
+        if (!parsed || typeof parsed !== 'object') return base;
+        return {
+          ...base,
+          ...parsed,
+          config: { ...base.config, ...(parsed.config || {}) },
+          simulator: { ...base.simulator, ...(parsed.simulator || {}) },
+          stages: Array.isArray(parsed.stages) && parsed.stages.length ? parsed.stages : base.stages,
+          liquidityGoals: Array.isArray(parsed.liquidityGoals) ? parsed.liquidityGoals : base.liquidityGoals,
+          businesses: Array.isArray(parsed.businesses) ? parsed.businesses : base.businesses,
+          deposits: Array.isArray(parsed.deposits) ? parsed.deposits : []
+        };
+      }
+
+      /* --- IndexedDB Mirror --- */
+      function openIdb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('no idb'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function idbSet(val) {
+        return openIdb().then(db => new Promise((res, rej) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, STORAGE_KEY);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        })).catch(() => {});
+      }
+
+      function idbGet() {
+        return openIdb().then(db => new Promise((res, rej) => {
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(STORAGE_KEY);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => rej(req.error);
+        })).catch(() => null);
+      }
+
+      let state = (function loadSync() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return mergeState(JSON.parse(raw));
+        } catch (e) {}
+        return createCleanState();
+      })();
+
+      function updateSaveIndicator(label) {
+        const el = document.getElementById('saveStatus');
+        if (!el) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        el.textContent = (label || '✓ Guardado') + ' · ' + hh + ':' + mm;
+      }
+
+      function saveState(explicitToast) {
+        const serialized = JSON.stringify(state);
+        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        idbSet(serialized);
+        updateSaveIndicator('✓ Guardado');
+        if (explicitToast) showToast('Cambios guardados en tu dispositivo.');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+      }
+
+      function fmtMoney(val) {
+        const n = Math.round(Number(val) || 0);
+        return state.config.currencySymbol + n.toLocaleString('es-CL');
+      }
+
+      function fmtUsd(val) {
+        const rate = Number(state.config.usdRate) || 1;
+        return 'US$' + Math.round((Number(val) || 0) / rate).toLocaleString('es-CL');
+      }
+
+      function getActiveStage() {
+        return state.stages.find(s => s.id === state.activeStageId) || state.stages[0];
+      }
+
+      function getUsedGustosInMonth(month) {
+        return state.deposits
+          .filter(d => d.month === month && d.bucket === 'gustos')
+          .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      }
+
+      function computePersonalSplit(income, useCap, monthForCap) {
+        const st = getActiveStage();
+        const inc = Math.max(0, Number(income) || 0);
+        const rawGustos = inc * (st.gustos / 100);
+        const cap = Number(state.config.gustosCap) || 0;
+        let gustos = rawGustos;
+        let overflow = 0;
+
+        if (useCap && cap > 0) {
+          const used = monthForCap ? getUsedGustosInMonth(monthForCap) : 0;
+          const remainingCap = Math.max(0, cap - used);
+          if (rawGustos > remainingCap) {
+            gustos = remainingCap;
+            overflow = rawGustos - remainingCap;
+          }
+        }
+
+        const reinversion = inc * (st.reinversion / 100);
+        let liquidez = inc * (st.liquidez / 100);
+        let bolsa = inc * (st.bolsa / 100);
+        if (overflow > 0) {
+          if (state.config.overflowTarget === 'liquidez') liquidez += overflow;
+          else bolsa += overflow;
+        }
+        return {
+          gustos: Math.round(gustos),
+          reinversion: Math.round(reinversion),
+          liquidez: Math.round(liquidez),
+          bolsa: Math.round(bolsa),
+          overflow: Math.round(overflow)
+        };
+      }
+
+      function getTotalsByBucket() {
+        const totals = { gustos: 0, reinversion: 0, liquidez: 0, bolsa: 0, all: 0 };
+        state.deposits.forEach(d => {
+          const a = Number(d.amount) || 0;
+          if (totals[d.bucket] !== undefined) totals[d.bucket] += a;
+          totals.all += a;
+        });
+        return totals;
+      }
+
+      function getGoalProgress(goal) {
+        let direct = 0;
+        let untagged = 0;
+        state.deposits.forEach(d => {
+          if (d.bucket === 'liquidez') {
+            if (d.goalId === goal.id) direct += Number(d.amount) || 0;
+            else if (!d.goalId) untagged += Number(d.amount) || 0;
+          }
+        });
+        const totalW = state.liquidityGoals.reduce((s, g) => s + (Number(g.weight) || 0), 0);
+        const share = totalW > 0 ? (Number(goal.weight) || 0) / totalW : (1 / Math.max(1, state.liquidityGoals.length));
+        const allocated = direct + Math.round(untagged * share);
+        const pct = goal.targetAmount > 0 ? Math.min(100, (allocated / goal.targetAmount) * 100) : 0;
+        return { allocated, remaining: Math.max(0, goal.targetAmount - allocated), pct };
+      }
+
+      function getBizTotals(biz) {
+        let totalIn = 0, retained = 0, withdrawn = 0;
+        const byBucket = {};
+        biz.buckets.forEach(bk => byBucket[bk.id] = 0);
+        (biz.entries || []).forEach(ent => {
+          const amt = Number(ent.amount) || 0;
+          totalIn += amt;
+          biz.buckets.forEach(bk => {
+            const sh = Math.round(amt * (bk.pct / 100));
+            byBucket[bk.id] = (byBucket[bk.id] || 0) + sh;
+            if (bk.isPersonalWithdrawal) withdrawn += sh;
+            else retained += sh;
+          });
+        });
+        return { totalIn, retained, withdrawn, byBucket };
+      }
+
+      function addPersonalSplitDeposits(income, source, useCap, dateStr) {
+        const sp = computePersonalSplit(income, useCap, state.activeMonth);
+        const curPlan = state.monthlyPlans[state.activeMonth] || { income: 0 };
+        state.monthlyPlans[state.activeMonth] = { income: (curPlan.income || 0) + income };
+        const dt = dateStr || new Date().toISOString().slice(0, 10);
+        const items = [
+          { bucket: 'gustos', amount: sp.gustos, instrument: 'Cuenta Corriente / Gastos' },
+          { bucket: 'reinversion', amount: sp.reinversion, instrument: 'Fondo Reinversión' },
+          { bucket: 'liquidez', amount: sp.liquidez, instrument: 'Cuenta Ahorro / Money Market' },
+          { bucket: 'bolsa', amount: sp.bolsa, instrument: 'ETFs / Bolsa Indexada' }
+        ];
+        items.forEach((it, idx) => {
+          if (it.amount > 0) {
+            state.deposits.unshift({
+              id: 'dep-' + Date.now() + '-' + idx,
+              date: dt,
+              month: state.activeMonth,
+              source: source,
+              bucket: it.bucket,
+              goalId: '',
+              instrument: it.instrument,
+              amount: it.amount
+            });
+          }
+        });
+      }
+
+      /* ---------------- RENDERING ---------------- */
+      function renderAll() {
+        document.documentElement.setAttribute('data-theme', state.config.theme || 'dark');
+        document.getElementById('appTitle').textContent = state.config.title || DEFAULT_TITLE;
+        document.querySelectorAll('.cur-sym').forEach(el => el.textContent = state.config.currencySymbol);
+        document.querySelectorAll('.active-month-label').forEach(el => el.textContent = state.activeMonth);
+
+        renderTopSelects();
+        renderSummaryTab();
+        renderPersonalTab();
+        renderLiquidityTab();
+        renderBusinessesTab();
+        renderDepositsTab();
+      }
+
+      function renderTopSelects() {
+        const selTop = document.getElementById('activeMonthSelect');
+        const selDep = document.getElementById('depMonth');
+        const selFilter = document.getElementById('filterMonth');
+        if (!selTop.options.length) {
+          MONTHS.forEach(m => {
+            selTop.add(new Option(m, m));
+            selDep.add(new Option(m, m));
+          });
+          selFilter.add(new Option('Todos los meses', 'all'));
+          MONTHS.forEach(m => selFilter.add(new Option(m, m)));
+        }
+        selTop.value = state.activeMonth;
+        selDep.value = state.activeMonth;
+
+        const stSel = document.getElementById('activeStageSelect');
+        stSel.innerHTML = '';
+        state.stages.forEach(s => {
+          const lbl = s.name + ' (' + s.gustos + '/' + s.reinversion + '/' + s.liquidez + '/' + s.bolsa + ')';
+          stSel.add(new Option(lbl, s.id));
+        });
+        stSel.value = getActiveStage().id;
+
+        const today = new Date().toISOString().slice(0, 10);
+        if (!document.getElementById('depDate').value) document.getElementById('depDate').value = today;
+        if (!document.getElementById('qiDate').value) document.getElementById('qiDate').value = today;
+      }
+
+      function renderSummaryTab() {
+        const totals = getTotalsByBucket();
+        const totalBizRetained = state.businesses.reduce((s, b) => s + getBizTotals(b).retained, 0);
+        const totalLiqTarget = state.liquidityGoals.reduce((s, g) => s + (Number(g.targetAmount) || 0), 0);
+        const liqPct = totalLiqTarget > 0 ? Math.min(100, (totals.liquidez / totalLiqTarget) * 100) : 0;
+
+        document.getElementById('summaryKpis').innerHTML =
+          '<div class="card"><div class="kpi-label">Total Depositado</div><div class="kpi-value">' + fmtMoney(totals.all) + '</div><div class="kpi-meta">' + fmtUsd(totals.all) + ' · ' + state.deposits.length + ' registros</div></div>' +
+          '<div class="card"><div class="kpi-label">Liquidez Acumulada</div><div class="kpi-value" style="color:var(--c-liq);">' + fmtMoney(totals.liquidez) + '</div><div class="kpi-meta">' + liqPct.toFixed(1) + '% de tus metas (' + fmtMoney(totalLiqTarget) + ')</div></div>' +
+          '<div class="card"><div class="kpi-label">Bolsa Indexada</div><div class="kpi-value" style="color:var(--c-bolsa);">' + fmtMoney(totals.bolsa) + '</div><div class="kpi-meta">' + fmtUsd(totals.bolsa) + ' · Largo plazo</div></div>' +
+          '<div class="card"><div class="kpi-label">Caja Retenida Empresas</div><div class="kpi-value" style="color:var(--c-reinv);">' + fmtMoney(totalBizRetained) + '</div><div class="kpi-meta">' + state.businesses.length + ' empresa(s)</div></div>';
+
+        const st = getActiveStage();
+        document.getElementById('activeStageTag').textContent = st.name + ' (' + st.gustos + '/' + st.reinversion + '/' + st.liquidez + '/' + st.bolsa + ')';
+
+        const data = [
+          { label: 'Gustos y Gastos', val: totals.gustos, target: st.gustos, color: '#f59e0b' },
+          { label: 'Reinversión', val: totals.reinversion, target: st.reinversion, color: '#8b5cf6' },
+          { label: 'Liquidez', val: totals.liquidez, target: st.liquidez, color: '#06b6d4' },
+          { label: 'Bolsa Indexada', val: totals.bolsa, target: st.bolsa, color: '#10b981' }
+        ];
+        renderDonut(document.getElementById('donutContainer'), data, totals.all);
+
+        document.getElementById('bucketCompareList').innerHTML = data.map(item => {
+          const realPct = totals.all > 0 ? (item.val / totals.all) * 100 : 0;
+          return '<div><div class="row-between small" style="margin-bottom:4px;"><span><i class="dot" style="background:' + item.color + '"></i><strong>' + item.label + '</strong></span><span><strong>' + fmtMoney(item.val) + '</strong> <span class="muted">(' + realPct.toFixed(1) + '% vs ' + item.target + '%)</span></span></div><div class="progress-track"><div class="progress-fill" style="width:' + Math.min(100, realPct) + '%; background:' + item.color + ';"></div></div></div>';
+        }).join('');
+
+        const simInc = document.getElementById('simIncome');
+        const simRet = document.getElementById('simReturn');
+        const simGro = document.getElementById('simGrowth');
+        const simYrs = document.getElementById('simYears');
+        if (!simInc.matches(':focus')) simInc.value = state.simulator.income;
+        if (!simRet.matches(':focus')) simRet.value = state.simulator.returnRate;
+        if (!simGro.matches(':focus')) simGro.value = state.simulator.incomeGrowth;
+        if (!simYrs.matches(':focus')) simYrs.value = state.simulator.years;
+
+        renderProjectionChart();
+        renderQuarterTable();
+      }
+
+      function renderDonut(container, data, total) {
+        const size = 180, r = 64, cx = 90, cy = 90, circ = 2 * Math.PI * r;
+        let offset = 0;
+        const useTarget = total <= 0;
+        const slices = data.map(d => {
+          const frac = useTarget ? (d.target / 100) : (d.val / total);
+          const dash = frac * circ;
+          const svg = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + d.color + '" stroke-width="20" stroke-dasharray="' + dash + ' ' + (circ - dash) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" />';
+          offset += dash;
+          return svg;
+        }).join('');
+        container.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="20"/>' + slices + '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">' + (useTarget ? 'Objetivo' : fmtMoney(total)) + '</text><text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" fill="#94a3b8" font-size="10.5">' + (useTarget ? 'Sin depósitos' : 'Acumulado') + '</text></svg>';
+      }
+
+      function renderProjectionChart() {
+        const years = Math.max(5, Math.min(50, Number(state.simulator.years) || 25));
+        const r = (Number(state.simulator.returnRate) || 7) / 100;
+        const g = (Number(state.simulator.incomeGrowth) || 0) / 100;
+        const startAge = Number(state.config.age) || 19;
+        let mInc = Math.max(0, Number(state.simulator.income) || 0);
+        let bal = getTotalsByBucket().bolsa;
+        let contrib = bal;
+        const pts = [{ age: startAge, bal: bal, contrib: contrib }];
+
+        for (let y = 1; y <= years; y++) {
+          const ageNow = startAge + y - 1;
+          const st = state.stages.find(s => ageNow >= s.startAge && ageNow < s.endAge) || state.stages[state.stages.length - 1];
+          const bPct = (st ? st.bolsa : 15) / 100;
+          const gPct = (st ? st.gustos : 35) / 100;
+          const cap = Number(state.config.gustosCap) || 0;
+          let mBolsa = mInc * bPct;
+          if (cap > 0 && state.config.overflowTarget === 'bolsa') {
+            const rawG = mInc * gPct;
+            if (rawG > cap) mBolsa += (rawG - cap);
+          }
+          const ann = mBolsa * 12;
+          bal = (bal + ann) * (1 + r);
+          contrib += ann;
+          pts.push({ age: startAge + y, bal: bal, contrib: contrib });
+          mInc = mInc * (1 + g);
+        }
+
+        const w = 460, h = 185, padL = 54, padR = 14, padT = 14, padB = 26;
+        const maxV = Math.max(100000, pts[pts.length - 1].bal);
+        const sx = i => padL + (i / years) * (w - padL - padR);
+        const sy = v => h - padB - (v / maxV) * (h - padT - padB);
+        const lineB = pts.map((p, i) => (i === 0 ? 'M' : 'L') + sx(i).toFixed(1) + ',' + sy(p.bal).toFixed(1)).join(' ');
+        const areaB = lineB + ' L' + sx(years).toFixed(1) + ',' + sy(0).toFixed(1) + ' L' + sx(0).toFixed(1) + ',' + sy(0).toFixed(1) + ' Z';
+        const lineC = pts.map((p, i) => (i === 0 ? 'M' : 'L') + sx(i).toFixed(1) + ',' + sy(p.contrib).toFixed(1)).join(' ');
+
+        const shortNum = v => v >= 1e9 ? (v/1e9).toFixed(1)+'B' : v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? Math.round(v/1e3)+'k' : Math.round(v);
+        const grid = [0, 0.5, 1].map(f => {
+          const y = sy(maxV * f);
+          return '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3 3"/><text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#94a3b8" font-size="10">' + state.config.currencySymbol + shortNum(maxV * f) + '</text>';
+        }).join('');
+
+        document.getElementById('projectionChart').innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto;">' +
+          '<defs><linearGradient id="gBal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.34"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/></linearGradient></defs>' +
+          grid + '<path d="' + areaB + '" fill="url(#gBal)"/><path d="' + lineC + '" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><path d="' + lineB + '" fill="none" stroke="#10b981" stroke-width="2.5"/>' +
+          '<text x="' + padL + '" y="' + (h - 7) + '" fill="#94a3b8" font-size="10">' + startAge + ' años</text>' +
+          '<text x="' + sx(Math.floor(years / 2)) + '" y="' + (h - 7) + '" text-anchor="middle" fill="#94a3b8" font-size="10">' + (startAge + Math.floor(years / 2)) + ' años</text>' +
+          '<text x="' + (w - padR) + '" y="' + (h - 7) + '" text-anchor="end" fill="#94a3b8" font-size="10">' + (startAge + years) + ' años</text></svg>';
+
+        const fin = pts[pts.length - 1];
+        const gain = Math.max(0, fin.bal - fin.contrib);
+        document.getElementById('projectionStats').innerHTML =
+          '<div class="callout callout-success"><div class="small muted">Proyectado a los ' + fin.age + ' años</div><strong style="font-size:1rem;">' + fmtMoney(fin.bal) + '</strong><div class="small muted">' + fmtUsd(fin.bal) + '</div></div>' +
+          '<div class="callout"><div class="small muted">Aporte propio + Interés compuesto</div><strong style="font-size:0.86rem;">' + fmtMoney(fin.contrib) + '</strong> + <strong style="color:var(--c-bolsa);">' + fmtMoney(gain) + '</strong></div>';
+      }
+
+      function renderQuarterTable() {
+        const qs = [
+          { label: 'Q4 2026 (Oct–Dic)', months: ['Oct 2026','Nov 2026','Dic 2026'] },
+          { label: 'Q1 2027 (Ene–Mar)', months: ['Ene 2027','Feb 2027','Mar 2027'] },
+          { label: 'Q2 2027 (Abr–Jun)', months: ['Abr 2027','May 2027','Jun 2027'] },
+          { label: 'Q3 2027 (Jul–Sep)', months: ['Jul 2027','Ago 2027','Sep 2027'] },
+          { label: 'Q4 2027 (Oct–Dic)', months: ['Oct 2027','Nov 2027','Dic 2027'] }
+        ];
+        const rows = qs.map(q => {
+          let assigned = 0, used = 0;
+          q.months.forEach(m => {
+            const pl = state.monthlyPlans[m];
+            if (pl && pl.income > 0) assigned += computePersonalSplit(pl.income, false, null).reinversion;
+          });
+          state.deposits.forEach(d => {
+            if (q.months.includes(d.month) && d.bucket === 'reinversion') used += Number(d.amount) || 0;
+          });
+          if (!assigned && !used) return '';
+          const left = Math.max(0, assigned - used);
+          return '<tr><td><strong>' + q.label + '</strong></td><td class="num">' + fmtMoney(assigned) + '</td><td class="num">' + fmtMoney(used) + '</td><td class="num"><strong>' + fmtMoney(left) + '</strong></td><td>' + (left > 0 ? '<span class="badge badge-amber">Revisar rebalse</span>' : '<span class="badge badge-green">Al día</span>') + '</td></tr>';
+        }).filter(Boolean);
+        document.getElementById('quarterTableBody').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5" class="muted" style="text-align:center; padding:16px;">Aún no hay movimientos trimestrales registrados.</td></tr>';
+      }
+
+      function renderPersonalTab() {
+        const st = getActiveStage();
+        document.getElementById('stagePills').innerHTML = state.stages.map(s => {
+          const active = s.id === st.id;
+          const range = s.endAge >= 80 ? (s.startAge + '+ años') : (s.startAge + '–' + s.endAge + ' años');
+          return '<button type="button" class="stage-pill ' + (active ? 'active' : '') + '" data-stage-id="' + esc(s.id) + '">' +
+            '<div class="row-between" style="margin-bottom:4px;"><span class="badge badge-blue">' + range + '</span>' + (active ? '<span class="badge badge-green">Activa</span>' : '') + '</div>' +
+            '<div style="font-size:0.86rem; font-weight:700; margin-bottom:4px;">' + esc(s.name) + '</div>' +
+            '<div class="small muted">' + s.gustos + '% G · ' + s.reinversion + '% R · ' + s.liquidez + '% L · ' + s.bolsa + '% B</div>' +
+          '</button>';
+        }).join('');
+
+        // Monthly Gustos cap progress banner
+        const cap = Number(state.config.gustosCap) || 0;
+        const usedG = getUsedGustosInMonth(state.activeMonth);
+        const remG = Math.max(0, cap - usedG);
+        const pctG = cap > 0 ? Math.min(100, (usedG / cap) * 100) : 0;
+        const destLbl = state.config.overflowTarget === 'liquidez' ? 'Liquidez' : 'Bolsa Indexada';
+        document.getElementById('gustosCapBanner').innerHTML = cap > 0
+          ? '<div class="row-between" style="margin-bottom:6px;"><div><strong>Cupo Mensual de Gustos (' + esc(state.activeMonth) + ')</strong><div class="small muted">Usado: ' + fmtMoney(usedG) + ' de ' + fmtMoney(cap) + ' · Disponible: <strong>' + fmtMoney(remG) + '</strong></div></div><span class="badge ' + (remG === 0 ? 'badge-green' : 'badge-amber') + '">' + (remG === 0 ? 'Tope lleno → excedentes a ' + destLbl : pctG.toFixed(0) + '% usado') + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pctG + '%; background:var(--c-gustos);"></div></div>'
+          : '<div class="small muted">Tope fijo de Gustos desactivado (puedes activarlo en <strong>Config</strong>).</div>';
+
+        document.getElementById('activeStageDescBox').textContent = st.name + ': ' + (st.desc || '');
+        const inc = Number(document.getElementById('personalIncomeInput').value) || 0;
+        const useCap = document.getElementById('personalCapToggle').value === 'yes';
+        const sp = computePersonalSplit(inc, useCap, state.activeMonth);
+
+        const pBox = document.getElementById('personalPreviewBox');
+        pBox.innerHTML = inc > 0
+          ? '<strong>Reparto para ' + fmtMoney(inc) + ':</strong><br/>Gustos: <strong>' + fmtMoney(sp.gustos) + '</strong> · Reinversión: <strong>' + fmtMoney(sp.reinversion) + '</strong> · Liquidez: <strong>' + fmtMoney(sp.liquidez) + '</strong> · Bolsa: <strong>' + fmtMoney(sp.bolsa) + '</strong>' + (sp.overflow > 0 ? '<br/><span style="color:var(--c-bolsa); font-weight:700;">Tope aplicado: ' + fmtMoney(sp.overflow) + ' extra van directo a ' + destLbl + '.</span>' : '')
+          : 'Ingresa un monto arriba para ver exactamente cuánto transferir a cada cubeta.';
+
+        document.getElementById('personalBucketsExplain').innerHTML =
+          '<div class="bucket-card" style="border-left-color:var(--c-gustos);"><h4><span>Gustos y Gastos</span><span class="badge badge-amber">' + st.gustos + '%</span></h4><div class="b-amount">' + fmtMoney(sp.gustos) + '</div><p class="b-desc">Vida social, salidas, comida, transporte y ocio personal.</p><div class="b-not"><strong>Candado:</strong> ' + (cap > 0 ? ('Tope de ' + fmtMoney(cap) + '/mes; sobrante va a ' + destLbl + '.') : 'Sin tope fijo.') + '</div></div>' +
+          '<div class="bucket-card" style="border-left-color:var(--c-reinv);"><h4><span>Reinversión (Habilidades / Proyectos)</span><span class="badge badge-purple">' + st.reinversion + '%</span></h4><div class="b-amount">' + fmtMoney(sp.reinversion) + '</div><p class="b-desc">Cursos, idiomas, herramientas o capital semilla propio.</p><div class="b-not"><strong>Aclaración:</strong> NO es bolsa. Lo no usado al cierre del trimestre rebalsa a Bolsa o Liquidez.</div></div>' +
+          '<div class="bucket-card" style="border-left-color:var(--c-liq);"><h4><span>Liquidez (Metas / Pista de Despegue)</span><span class="badge badge-cyan">' + st.liquidez + '%</span></h4><div class="b-amount">' + fmtMoney(sp.liquidez) + '</div><p class="b-desc">Dinero seguro y disponible para emergencias y metas con fecha.</p><div class="b-not"><strong>Dónde guardarlo:</strong> Cuenta de ahorro UF/reajustable, Money Market o Depósito a Plazo.</div></div>' +
+          '<div class="bucket-card" style="border-left-color:var(--c-bolsa);"><h4><span>Bolsa Indexada (Largo Plazo)</span><span class="badge badge-green">' + st.bolsa + '%</span></h4><div class="b-amount">' + fmtMoney(sp.bolsa) + '</div><p class="b-desc">ETFs diversificados (S&amp;P 500 o global) a 10+ años.</p><div class="b-not"><strong>Rol:</strong> Multiplicar y proteger tu patrimonio en piloto automático.</div></div>';
+
+        const activeMonths = MONTHS.filter(m => (state.monthlyPlans[m] && state.monthlyPlans[m].income > 0) || state.deposits.some(d => d.month === m) || m === state.activeMonth);
+        document.getElementById('monthlyTableBody').innerHTML = activeMonths.map(m => {
+          const planInc = (state.monthlyPlans[m] && state.monthlyPlans[m].income) || 0;
+          const mSp = computePersonalSplit(planInc, true, null);
+          const real = state.deposits.filter(d => d.month === m).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+          let b = '<span class="badge badge-blue">Sin ingreso</span>';
+          if (planInc > 0 && real >= planInc) b = '<span class="badge badge-green">Completado</span>';
+          else if (planInc > 0 || real > 0) b = '<span class="badge badge-amber">Pendiente</span>';
+          return '<tr><td><strong>' + m + '</strong></td><td class="num">' + fmtMoney(planInc) + '</td><td class="num">' + fmtMoney(mSp.gustos) + '</td><td class="num">' + fmtMoney(mSp.reinversion) + '</td><td class="num">' + fmtMoney(mSp.liquidez) + '</td><td class="num">' + fmtMoney(mSp.bolsa) + '</td><td class="num"><strong>' + fmtMoney(real) + '</strong></td><td>' + b + '</td></tr>';
+        }).join('');
+      }
+
+      function renderLiquidityTab() {
+        const totals = getTotalsByBucket();
+        const target = state.liquidityGoals.reduce((s, g) => s + (Number(g.targetAmount) || 0), 0);
+        const pct = target > 0 ? Math.min(100, (totals.liquidez / target) * 100) : 0;
+
+        document.getElementById('liquidityKpis').innerHTML =
+          '<div class="card"><div class="kpi-label">Liquidez Acumulada</div><div class="kpi-value" style="color:var(--c-liq);">' + fmtMoney(totals.liquidez) + '</div><div class="kpi-meta">' + fmtUsd(totals.liquidez) + '</div></div>' +
+          '<div class="card"><div class="kpi-label">Meta Total</div><div class="kpi-value">' + fmtMoney(target) + '</div><div class="kpi-meta">' + fmtUsd(target) + ' · ' + state.liquidityGoals.length + ' meta(s)</div></div>' +
+          '<div class="card"><div class="kpi-label">Avance Global</div><div class="kpi-value">' + pct.toFixed(1) + '%</div><div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:' + pct + '%; background:var(--c-liq);"></div></div></div>';
+
+        const list = document.getElementById('goalsList');
+        if (!state.liquidityGoals.length) {
+          list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Aún no tienes metas de liquidez. Crea una con <strong>+ Nueva Meta</strong>.</div>';
+          return;
+        }
+        list.innerHTML = state.liquidityGoals.map(g => {
+          const pr = getGoalProgress(g);
+          const hb = g.horizon.indexOf('Corto') >= 0 ? 'badge-amber' : (g.horizon.indexOf('Mediano') >= 0 ? 'badge-cyan' : 'badge-purple');
+          return '<div class="card" style="background:var(--bg-input);">' +
+            '<div class="card-header"><div><span class="badge ' + hb + '">' + esc(g.horizon) + ' · ' + esc(g.targetYear) + '</span><h4 style="margin:6px 0 2px; font-size:0.93rem;">' + esc(g.name) + '</h4><p class="small muted" style="margin:0;">' + esc(g.instrument || '') + '</p></div><div class="row-gap"><button type="button" class="btn btn-xs" data-edit-goal="' + esc(g.id) + '">Editar</button><button type="button" class="btn btn-xs btn-danger" data-del-goal="' + esc(g.id) + '">Eliminar</button></div></div>' +
+            '<div class="row-between small" style="margin-bottom:5px;"><span>Acumulado: <strong>' + fmtMoney(pr.allocated) + '</strong></span><span>Meta: <strong>' + fmtMoney(g.targetAmount) + '</strong></span></div>' +
+            '<div class="progress-track" style="margin-bottom:7px;"><div class="progress-fill" style="width:' + pr.pct + '%; background:var(--c-liq);"></div></div>' +
+            '<div class="row-between small muted"><span>' + pr.pct.toFixed(1) + '% · Falta ' + fmtMoney(pr.remaining) + '</span><span>Peso: ' + (g.weight || 0) + '%</span></div>' +
+            (g.notes ? '<p class="small muted" style="margin:7px 0 0; padding-top:7px; border-top:1px dashed var(--border);">' + esc(g.notes) + '</p>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderBusinessesTab() {
+        const grid = document.getElementById('businessesGrid');
+        if (!state.businesses.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p style="margin:0 0 10px;">Aún no has creado empresas o PYMEs.</p><button type="button" class="btn btn-primary" id="btnEmptyNewBiz">+ Crear primera empresa / PYME</button></div>';
+          return;
+        }
+        grid.innerHTML = state.businesses.map(biz => {
+          const t = getBizTotals(biz);
+          const pending = Number(biz.pendingWithdrawal) || 0;
+          const rows = biz.buckets.map(bk =>
+            '<div class="biz-row"><div><strong>' + esc(bk.name) + '</strong>' + (bk.isPersonalWithdrawal ? ' <span class="badge badge-green">Retiro Personal</span>' : '') + '<div class="small muted">' + esc(bk.desc || '') + '</div></div><div style="text-align:right; flex-shrink:0;"><div><strong>' + bk.pct + '%</strong></div><div class="small muted">' + fmtMoney(t.byBucket[bk.id] || 0) + '</div></div></div>'
+          ).join('');
+          return '<div class="biz-card">' +
+            '<div class="row-between"><div><h3 class="card-title">' + esc(biz.name) + '</h3><p class="card-sub">' + esc(biz.desc || '') + '</p></div><div class="row-gap"><button type="button" class="btn btn-xs" data-edit-biz="' + esc(biz.id) + '">Editar %</button><button type="button" class="btn btn-xs btn-danger" data-del-biz="' + esc(biz.id) + '">Eliminar</button></div></div>' +
+            '<div class="grid-3" style="gap:8px;">' +
+              '<div class="callout"><div class="small muted">Facturado</div><strong>' + fmtMoney(t.totalIn) + '</strong></div>' +
+              '<div class="callout"><div class="small muted">Caja Empresa</div><strong style="color:var(--c-reinv);">' + fmtMoney(t.retained) + '</strong></div>' +
+              '<div class="callout"><div class="small muted">Por retirar</div><strong style="color:var(--c-bolsa);">' + fmtMoney(pending) + '</strong></div>' +
+            '</div>' +
+            (pending > 0 ? '<button type="button" class="btn btn-success btn-sm" data-withdraw-biz="' + esc(biz.id) + '">Retirar ' + fmtMoney(pending) + ' a Finanzas Personales (' + esc(state.activeMonth) + ')</button>' : '') +
+            '<div class="stack-sm">' + rows + '</div>' +
+            '<div class="row-gap" style="margin-top:4px;">' +
+              '<input type="number" class="input-inline" style="flex:1; min-width:120px;" placeholder="Venta / ingreso (' + state.config.currencySymbol + ')" data-biz-amt="' + esc(biz.id) + '" />' +
+              '<button type="button" class="btn btn-primary btn-sm" data-add-biz-income="' + esc(biz.id) + '">Registrar venta</button>' +
+            '</div>' +
+            '<label class="small muted" style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-biz-instant="' + esc(biz.id) + '" /> Enviar el Retiro Personal al instante (si lo dejas sin marcar, se acumula para fin de mes)</label>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderDepositsTab() {
+        const goalSel = document.getElementById('depGoalId');
+        goalSel.innerHTML = '<option value="">Reparto general entre metas</option>' +
+          state.liquidityGoals.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('');
+
+        const fm = document.getElementById('filterMonth').value || 'all';
+        const fb = document.getElementById('filterBucket').value || 'all';
+        const rows = state.deposits.filter(d => (fm === 'all' || d.month === fm) && (fb === 'all' || d.bucket === fb));
+        const bMap = {
+          gustos: ['Gustos', 'badge-amber'],
+          reinversion: ['Reinversión', 'badge-purple'],
+          liquidez: ['Liquidez', 'badge-cyan'],
+          bolsa: ['Bolsa Indexada', 'badge-green']
+        };
+        const tbody = document.getElementById('depositsTableBody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center; padding:18px;">Sin depósitos registrados con este filtro.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(d => {
+          const info = bMap[d.bucket] || [d.bucket, 'badge-blue'];
+          const goal = d.goalId ? state.liquidityGoals.find(g => g.id === d.goalId) : null;
+          return '<tr><td>' + esc(d.date) + '</td><td>' + esc(d.month) + '</td><td>' + esc(d.source) + '</td><td><span class="badge ' + info[1] + '">' + info[0] + '</span></td><td>' + esc(d.instrument || '—') + (goal ? '<div class="small muted">Meta: ' + esc(goal.name) + '</div>' : '') + '</td><td class="num"><strong>' + fmtMoney(d.amount) + '</strong></td><td class="num muted">' + fmtUsd(d.amount) + '</td><td style="text-align:right;"><button type="button" class="btn btn-xs btn-danger" data-del-dep="' + esc(d.id) + '">×</button></td></tr>';
+        }).join('');
+      }
+
+      /* ---------------- MODALS ---------------- */
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      let draftStages = [];
+      function openStagesModal() {
+        draftStages = JSON.parse(JSON.stringify(state.stages));
+        renderStagesEditor();
+        openModal('modalStages');
+      }
+
+      function renderStagesEditor() {
+        const c = document.getElementById('stagesEditorList');
+        c.innerHTML = draftStages.map((st, i) => {
+          const sum = (Number(st.gustos)||0) + (Number(st.reinversion)||0) + (Number(st.liquidez)||0) + (Number(st.bolsa)||0);
+          return '<div class="card" style="padding:11px; background:var(--bg-input);">' +
+            '<div class="row-between" style="margin-bottom:8px;"><strong class="small">Etapa ' + (i + 1) + '</strong><div class="row-gap"><span id="stSum-' + i + '" class="badge ' + (sum === 100 ? 'badge-green' : 'badge-red') + '">Suma: ' + sum + '%</span>' + (draftStages.length > 1 ? '<button type="button" class="btn btn-xs btn-danger" data-rm-stage="' + i + '">Quitar</button>' : '') + '</div></div>' +
+            '<div class="grid-3" style="gap:7px; margin-bottom:7px;">' +
+              '<div class="field" style="margin:0;"><label>Nombre</label><input type="text" value="' + esc(st.name) + '" data-st-i="' + i + '" data-st-k="name"/></div>' +
+              '<div class="field" style="margin:0;"><label>Edad inicio</label><input type="number" value="' + st.startAge + '" data-st-i="' + i + '" data-st-k="startAge"/></div>' +
+              '<div class="field" style="margin:0;"><label>Edad fin</label><input type="number" value="' + st.endAge + '" data-st-i="' + i + '" data-st-k="endAge"/></div>' +
+            '</div>' +
+            '<div class="grid-4" style="gap:7px; margin-bottom:7px;">' +
+              '<div class="field" style="margin:0;"><label>% Gustos</label><input type="number" value="' + st.gustos + '" data-st-i="' + i + '" data-st-k="gustos"/></div>' +
+              '<div class="field" style="margin:0;"><label>% Reinversión</label><input type="number" value="' + st.reinversion + '" data-st-i="' + i + '" data-st-k="reinversion"/></div>' +
+              '<div class="field" style="margin:0;"><label>% Liquidez</label><input type="number" value="' + st.liquidez + '" data-st-i="' + i + '" data-st-k="liquidez"/></div>' +
+              '<div class="field" style="margin:0;"><label>% Bolsa</label><input type="number" value="' + st.bolsa + '" data-st-i="' + i + '" data-st-k="bolsa"/></div>' +
+            '</div>' +
+            '<div class="field" style="margin:0;"><label>Descripción</label><input type="text" value="' + esc(st.desc || '') + '" data-st-i="' + i + '" data-st-k="desc"/></div>' +
+          '</div>';
+        }).join('');
+      }
+
+      let draftBizBuckets = [];
+      function openBizModal(bizId) {
+        const biz = bizId ? state.businesses.find(b => b.id === bizId) : null;
+        document.getElementById('modalBizTitle').textContent = biz ? ('Editar: ' + biz.name) : 'Nueva Empresa / PYME';
+        document.getElementById('bizEditId').value = biz ? biz.id : '';
+        document.getElementById('bizName').value = biz ? biz.name : '';
+        document.getElementById('bizDesc').value = biz ? (biz.desc || '') : '';
+        if (biz) {
+          draftBizBuckets = JSON.parse(JSON.stringify(biz.buckets));
+          renderBizBucketsEditor();
+        } else {
+          applyBizTemplate('digital');
+        }
+        openModal('modalBiz');
+      }
+
+      function applyBizTemplate(type) {
+        if (type === 'digital') {
+          draftBizBuckets = [
+            { id: 'op', name: 'Operación y Herramientas', pct: 15, desc: 'Software, dominio, comisiones y costos fijos mínimos.', isPersonalWithdrawal: false },
+            { id: 'mkt', name: 'Crecimiento y Marketing', pct: 25, desc: 'Anuncios, contenido y mejoras para conseguir más clientes.', isPersonalWithdrawal: false },
+            { id: 'res', name: 'Reserva e Impuestos', pct: 20, desc: 'Colchón tributario y meses flojos.', isPersonalWithdrawal: false },
+            { id: 'ret', name: 'Retiro a Finanzas Personales', pct: 40, desc: 'Tu sueldo/utilidad personal.', isPersonalWithdrawal: true }
+          ];
+        } else if (type === 'fisico') {
+          draftBizBuckets = [
+            { id: 'ins', name: 'Insumos y Costos Directos', pct: 35, desc: 'Inventario, materias primas y empaque.', isPersonalWithdrawal: false },
+            { id: 'mkt', name: 'Marketing y Ventas', pct: 15, desc: 'Difusión y adquisición de clientes.', isPersonalWithdrawal: false },
+            { id: 'res', name: 'Reserva e Impuestos', pct: 20, desc: 'Impuestos y capital de trabajo.', isPersonalWithdrawal: false },
+            { id: 'ret', name: 'Retiro a Finanzas Personales', pct: 30, desc: 'Utilidad personal.', isPersonalWithdrawal: true }
+          ];
+        } else {
+          draftBizBuckets = [
+            { id: 'her', name: 'Herramientas y Operación', pct: 10, desc: 'Suscripciones y equipo.', isPersonalWithdrawal: false },
+            { id: 'cre', name: 'Portafolio y Marketing', pct: 10, desc: 'Difusión y web.', isPersonalWithdrawal: false },
+            { id: 'imp', name: 'Impuestos y Reserva', pct: 15, desc: 'Provisión tributaria y respaldo.', isPersonalWithdrawal: false },
+            { id: 'ret', name: 'Retiro a Finanzas Personales', pct: 65, desc: 'Ingreso neto personal.', isPersonalWithdrawal: true }
+          ];
+        }
+        renderBizBucketsEditor();
+      }
+
+      function updateBizSumBadge() {
+        const sum = draftBizBuckets.reduce((s, b) => s + (Number(b.pct) || 0), 0);
+        const badge = document.getElementById('bizSumBadge');
+        badge.textContent = 'Total: ' + sum + '%';
+        badge.className = 'badge ' + (sum === 100 ? 'badge-green' : 'badge-red');
+      }
+
+      function renderBizBucketsEditor() {
+        updateBizSumBadge();
+        document.getElementById('bizBucketsEditor').innerHTML = draftBizBuckets.map((bk, i) =>
+          '<div class="card" style="padding:10px; background:var(--bg-input);">' +
+            '<div class="grid-3" style="gap:7px; margin-bottom:6px;">' +
+              '<div class="field" style="margin:0;"><label>Nombre</label><input type="text" value="' + esc(bk.name) + '" data-bk-i="' + i + '" data-bk-k="name"/></div>' +
+              '<div class="field" style="margin:0;"><label>%</label><input type="number" value="' + bk.pct + '" data-bk-i="' + i + '" data-bk-k="pct"/></div>' +
+              '<div class="field" style="margin:0; justify-content:flex-end;"><label style="display:flex; align-items:center; gap:6px; padding-top:16px; cursor:pointer;"><input type="checkbox" ' + (bk.isPersonalWithdrawal ? 'checked' : '') + ' data-bk-i="' + i + '" data-bk-k="ret" style="width:auto; min-height:auto;"/> Retiro Personal</label></div>' +
+            '</div>' +
+            '<div class="row-gap"><input type="text" class="input-inline" style="flex:1;" placeholder="Qué cubre..." value="' + esc(bk.desc || '') + '" data-bk-i="' + i + '" data-bk-k="desc"/>' + (draftBizBuckets.length > 1 ? '<button type="button" class="btn btn-xs btn-danger" data-rm-bk="' + i + '">Quitar</button>' : '') + '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      function openGoalModal(goalId) {
+        const g = goalId ? state.liquidityGoals.find(x => x.id === goalId) : null;
+        document.getElementById('modalGoalTitle').textContent = g ? 'Editar Meta de Liquidez' : 'Nueva Meta de Liquidez';
+        document.getElementById('goalEditId').value = g ? g.id : '';
+        document.getElementById('goalName').value = g ? g.name : '';
+        document.getElementById('goalHorizon').value = g ? g.horizon : 'Mediano plazo (1 a 5 años)';
+        document.getElementById('goalTargetYear').value = g ? g.targetYear : 2029;
+        document.getElementById('goalTargetAmount').value = g ? g.targetAmount : 2000000;
+        document.getElementById('goalWeight').value = g ? g.weight : 50;
+        document.getElementById('goalInstrument').value = g ? (g.instrument || '') : 'Cuenta Ahorro UF / Money Market';
+        document.getElementById('goalNotes').value = g ? (g.notes || '') : '';
+        openModal('modalGoal');
+      }
+
+      function openQuickIncomeModal() {
+        const bizSel = document.getElementById('qiBizSelect');
+        bizSel.innerHTML = state.businesses.length
+          ? state.businesses.map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join('')
+          : '<option value="">(Primero crea una empresa en la pestaña Empresas)</option>';
+        document.getElementById('qiAmount').value = '';
+        document.getElementById('qiConcept').value = '';
+        document.getElementById('qiDate').value = new Date().toISOString().slice(0, 10);
+        updateQuickIncomeUI();
+        openModal('modalQuickIncome');
+      }
+
+      function updateQuickIncomeUI() {
+        const type = document.getElementById('qiType').value;
+        const isBiz = (type === 'business');
+        document.getElementById('qiBizWrap').classList.toggle('hidden', !isBiz);
+        document.getElementById('qiBizModeWrap').classList.toggle('hidden', !isBiz);
+        document.getElementById('qiPersonalModeWrap').classList.toggle('hidden', isBiz);
+
+        const amt = Number(document.getElementById('qiAmount').value) || 0;
+        const pv = document.getElementById('qiPreview');
+        if (amt <= 0) { pv.textContent = 'Escribe un monto para ver el cálculo exacto.'; return; }
+
+        if (!isBiz) {
+          const mode = document.getElementById('qiPersonalMode').value;
+          if (mode === 'split') {
+            const sp = computePersonalSplit(amt, true, state.activeMonth);
+            pv.innerHTML = '<strong>Reparto automático:</strong> Gustos ' + fmtMoney(sp.gustos) + ' · Reinversión ' + fmtMoney(sp.reinversion) + ' · Liquidez ' + fmtMoney(sp.liquidez) + ' · Bolsa ' + fmtMoney(sp.bolsa) + (sp.overflow > 0 ? ' <strong>(Tope aplicado)</strong>' : '');
+          } else {
+            pv.innerHTML = '<strong>Directo 100%:</strong> ' + fmtMoney(amt) + ' hacia <strong>' + mode.toUpperCase() + '</strong>.';
+          }
+        } else {
+          const biz = state.businesses.find(b => b.id === document.getElementById('qiBizSelect').value);
+          if (!biz) { pv.textContent = 'Primero crea una empresa en la pestaña Empresas y PYMEs.'; return; }
+          pv.innerHTML = '<strong>En ' + esc(biz.name) + ':</strong> ' + biz.buckets.map(bk => esc(bk.name) + ': ' + fmtMoney(amt * bk.pct / 100)).join(' · ');
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      /* ---------------- EVENT BINDING ---------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Close modal buttons & backdrop
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+          bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        });
+
+        // Topbar controls
+        document.getElementById('activeMonthSelect').addEventListener('change', e => {
+          state.activeMonth = e.target.value; saveState(); renderAll();
+        });
+        document.getElementById('activeStageSelect').addEventListener('change', e => {
+          state.activeStageId = e.target.value; saveState(); renderAll();
+          showToast('Etapa cambiada a: ' + getActiveStage().name);
+        });
+        document.getElementById('btnQuickIncome').addEventListener('click', openQuickIncomeModal);
+        document.getElementById('btnSaveNow').addEventListener('click', () => saveState(true));
+        document.getElementById('btnInstallApp').addEventListener('click', () => openModal('modalInstall'));
+        document.getElementById('btnBackupModal').addEventListener('click', () => openModal('modalBackup'));
+        document.getElementById('btnConfigModal').addEventListener('click', () => {
+          document.getElementById('cfgTitle').value = state.config.title;
+          document.getElementById('cfgAge').value = state.config.age;
+          document.getElementById('cfgCurrency').value = state.config.currencyCode + '|' + state.config.currencySymbol;
+          document.getElementById('cfgUsdRate').value = state.config.usdRate;
+          document.getElementById('cfgGustosCap').value = state.config.gustosCap;
+          document.getElementById('cfgOverflowTarget').value = state.config.overflowTarget;
+          openModal('modalConfig');
+        });
+        document.getElementById('btnTheme').addEventListener('click', () => {
+          state.config.theme = state.config.theme === 'dark' ? 'light' : 'dark';
+          saveState(); renderAll();
+        });
+
+        // Simulator inputs
+        ['simIncome','simReturn','simGrowth','simYears'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => {
+            state.simulator.income = Number(document.getElementById('simIncome').value) || 0;
+            state.simulator.returnRate = Number(document.getElementById('simReturn').value) || 7;
+            state.simulator.incomeGrowth = Number(document.getElementById('simGrowth').value) || 0;
+            state.simulator.years = Math.max(5, Math.min(50, Number(document.getElementById('simYears').value) || 25));
+            saveState(); renderProjectionChart();
+          });
+        });
+
+        // Personal tab
+        document.getElementById('btnEditStages').addEventListener('click', openStagesModal);
+        document.getElementById('stagePills').addEventListener('click', e => {
+          const pill = e.target.closest('[data-stage-id]');
+          if (!pill) return;
+          state.activeStageId = pill.dataset.stageId;
+          saveState(); renderAll();
+          showToast('Etapa activa: ' + getActiveStage().name);
+        });
+        document.getElementById('personalIncomeInput').addEventListener('input', renderPersonalTab);
+        document.getElementById('personalCapToggle').addEventListener('change', renderPersonalTab);
+        document.getElementById('btnSaveMonthlyTarget').addEventListener('click', () => {
+          const inc = Number(document.getElementById('personalIncomeInput').value) || 0;
+          if (inc <= 0) { showToast('Ingresa un monto mayor a 0.'); return; }
+          state.monthlyPlans[state.activeMonth] = { income: inc };
+          saveState(); renderAll(); showToast('Ingreso planificado guardado.');
+        });
+        document.getElementById('btnRegisterPersonalSplit').addEventListener('click', () => {
+          const inc = Number(document.getElementById('personalIncomeInput').value) || 0;
+          if (inc <= 0) { showToast('Ingresa un monto mayor a 0.'); return; }
+          addPersonalSplitDeposits(inc, document.getElementById('personalSourceSelect').value, document.getElementById('personalCapToggle').value === 'yes');
+          document.getElementById('personalIncomeInput').value = '';
+          saveState(); renderAll(); showToast('Reparto de ' + fmtMoney(inc) + ' registrado y guardado.');
+        });
+
+        // Quick Income modal
+        ['qiType','qiBizSelect','qiAmount','qiPersonalMode'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateQuickIncomeUI);
+          document.getElementById(id).addEventListener('change', updateQuickIncomeUI);
+        });
+        document.getElementById('btnConfirmQuickIncome').addEventListener('click', () => {
+          const type = document.getElementById('qiType').value;
+          const amt = Number(document.getElementById('qiAmount').value) || 0;
+          const dt = document.getElementById('qiDate').value || new Date().toISOString().slice(0, 10);
+          const concept = document.getElementById('qiConcept').value.trim() || 'Ingreso puntual';
+          if (amt <= 0) { showToast('Ingresa un monto válido.'); return; }
+
+          if (type === 'personal') {
+            const mode = document.getElementById('qiPersonalMode').value;
+            if (mode === 'split') {
+              addPersonalSplitDeposits(amt, concept, true, dt);
+            } else {
+              state.deposits.unshift({
+                id: 'dep-' + Date.now(), date: dt, month: state.activeMonth,
+                source: concept, bucket: mode, goalId: '', instrument: 'Ingreso puntual directo', amount: amt
+              });
+            }
+            saveState(); closeModal('modalQuickIncome'); renderAll();
+            showToast('Ingreso puntual de ' + fmtMoney(amt) + ' registrado.');
+          } else {
+            const biz = state.businesses.find(b => b.id === document.getElementById('qiBizSelect').value);
+            if (!biz) { showToast('Primero crea una empresa.'); return; }
+            biz.entries = biz.entries || [];
+            biz.entries.push({ id: 'ent-' + Date.now(), date: dt, month: state.activeMonth, amount: amt, note: concept });
+            const wPct = biz.buckets.filter(bk => bk.isPersonalWithdrawal).reduce((s, bk) => s + (Number(bk.pct) || 0), 0);
+            const wAmt = Math.round(amt * (wPct / 100));
+            const bMode = document.getElementById('qiBizMode').value;
+            if (bMode === 'instant' && wAmt > 0) {
+              addPersonalSplitDeposits(wAmt, 'Retiro ' + biz.name + ' (' + concept + ')', true, dt);
+              showToast('Venta registrada en ' + biz.name + ' y retiro enviado a Finanzas Personales.');
+            } else {
+              biz.pendingWithdrawal = (Number(biz.pendingWithdrawal) || 0) + wAmt;
+              showToast('Venta registrada en ' + biz.name + '. Retiro acumulado: ' + fmtMoney(biz.pendingWithdrawal));
+            }
+            saveState(); closeModal('modalQuickIncome'); renderAll();
+          }
+        });
+
+        // Liquidity Goals
+        document.getElementById('btnAddGoal').addEventListener('click', () => openGoalModal(null));
+        document.getElementById('goalsList').addEventListener('click', e => {
+          const ed = e.target.closest('[data-edit-goal]');
+          const dl = e.target.closest('[data-del-goal]');
+          if (ed) openGoalModal(ed.dataset.editGoal);
+          if (dl) {
+            state.liquidityGoals = state.liquidityGoals.filter(g => g.id !== dl.dataset.delGoal);
+            saveState(); renderAll(); showToast('Meta eliminada.');
+          }
+        });
+        document.getElementById('btnSaveGoal').addEventListener('click', () => {
+          const id = document.getElementById('goalEditId').value;
+          const name = document.getElementById('goalName').value.trim();
+          const targetAmount = Number(document.getElementById('goalTargetAmount').value) || 0;
+          if (!name || targetAmount <= 0) { showToast('Completa nombre y monto objetivo.'); return; }
+          const obj = {
+            id: id || ('goal-' + Date.now()),
+            name: name,
+            horizon: document.getElementById('goalHorizon').value,
+            targetYear: Number(document.getElementById('goalTargetYear').value) || 2029,
+            targetAmount: targetAmount,
+            weight: Math.max(0, Number(document.getElementById('goalWeight').value) || 0),
+            instrument: document.getElementById('goalInstrument').value.trim(),
+            notes: document.getElementById('goalNotes').value.trim()
+          };
+          if (id) {
+            const idx = state.liquidityGoals.findIndex(x => x.id === id);
+            if (idx >= 0) state.liquidityGoals[idx] = obj;
+          } else state.liquidityGoals.push(obj);
+          saveState(); closeModal('modalGoal'); renderAll(); showToast('Meta guardada.');
+        });
+
+        // Businesses
+        document.getElementById('btnNewBusiness').addEventListener('click', () => openBizModal(null));
+        document.getElementById('tplDigital').addEventListener('click', () => applyBizTemplate('digital'));
+        document.getElementById('tplFisico').addEventListener('click', () => applyBizTemplate('fisico'));
+        document.getElementById('tplFreelance').addEventListener('click', () => applyBizTemplate('freelance'));
+        document.getElementById('btnAddBizBucket').addEventListener('click', () => {
+          draftBizBuckets.push({ id: 'bk-' + Date.now(), name: 'Nueva Cubeta', pct: 0, desc: '', isPersonalWithdrawal: false });
+          renderBizBucketsEditor();
+        });
+        document.getElementById('bizBucketsEditor').addEventListener('input', e => {
+          const i = e.target.dataset.bkI;
+          const k = e.target.dataset.bkK;
+          if (i === undefined || !k) return;
+          if (k === 'pct') { draftBizBuckets[i].pct = Number(e.target.value) || 0; updateBizSumBadge(); }
+          else if (k === 'name') draftBizBuckets[i].name = e.target.value;
+          else if (k === 'desc') draftBizBuckets[i].desc = e.target.value;
+        });
+        document.getElementById('bizBucketsEditor').addEventListener('change', e => {
+          if (e.target.dataset.bkK === 'ret') draftBizBuckets[e.target.dataset.bkI].isPersonalWithdrawal = e.target.checked;
+        });
+        document.getElementById('bizBucketsEditor').addEventListener('click', e => {
+          const rm = e.target.closest('[data-rm-bk]');
+          if (rm) { draftBizBuckets.splice(Number(rm.dataset.rmBk), 1); renderBizBucketsEditor(); }
+        });
+        document.getElementById('btnSaveBiz').addEventListener('click', () => {
+          const id = document.getElementById('bizEditId').value;
+          const name = document.getElementById('bizName').value.trim();
+          const desc = document.getElementById('bizDesc').value.trim();
+          const sum = draftBizBuckets.reduce((s, b) => s + (Number(b.pct) || 0), 0);
+          if (!name) { showToast('Ingresa un nombre.'); return; }
+          if (sum !== 100) { showToast('Las cubetas deben sumar 100% (suman ' + sum + '%).'); return; }
+          if (id) {
+            const idx = state.businesses.findIndex(b => b.id === id);
+            if (idx >= 0) {
+              state.businesses[idx].name = name;
+              state.businesses[idx].desc = desc;
+              state.businesses[idx].buckets = JSON.parse(JSON.stringify(draftBizBuckets));
+            }
+          } else {
+            state.businesses.push({ id: 'biz-' + Date.now(), name: name, desc: desc, pendingWithdrawal: 0, buckets: JSON.parse(JSON.stringify(draftBizBuckets)), entries: [] });
+          }
+          saveState(); closeModal('modalBiz'); renderAll(); showToast('Empresa guardada.');
+        });
+
+        document.getElementById('businessesGrid').addEventListener('click', e => {
+          if (e.target.id === 'btnEmptyNewBiz') { openBizModal(null); return; }
+          const ed = e.target.closest('[data-edit-biz]');
+          const dl = e.target.closest('[data-del-biz]');
+          const wd = e.target.closest('[data-withdraw-biz]');
+          const add = e.target.closest('[data-add-biz-income]');
+          if (ed) openBizModal(ed.dataset.editBiz);
+          if (dl) {
+            state.businesses = state.businesses.filter(b => b.id !== dl.dataset.delBiz);
+            saveState(); renderAll(); showToast('Empresa eliminada.');
+          }
+          if (wd) {
+            const biz = state.businesses.find(b => b.id === wd.dataset.withdrawBiz);
+            if (!biz || !(biz.pendingWithdrawal > 0)) return;
+            const amt = biz.pendingWithdrawal;
+            biz.pendingWithdrawal = 0;
+            addPersonalSplitDeposits(amt, 'Retiro acumulado ' + biz.name, true);
+            saveState(); renderAll(); showToast('Retiro de ' + fmtMoney(amt) + ' transferido a Finanzas Personales.');
+          }
+          if (add) {
+            const bizId = add.dataset.addBizIncome;
+            const biz = state.businesses.find(b => b.id === bizId);
+            const inp = document.querySelector('[data-biz-amt="' + bizId + '"]');
+            const chk = document.querySelector('[data-biz-instant="' + bizId + '"]');
+            const amt = Number(inp && inp.value) || 0;
+            if (!biz || amt <= 0) { showToast('Ingresa un monto mayor a 0.'); return; }
+            biz.entries = biz.entries || [];
+            biz.entries.push({ id: 'ent-' + Date.now(), date: new Date().toISOString().slice(0, 10), month: state.activeMonth, amount: amt });
+            const wPct = biz.buckets.filter(bk => bk.isPersonalWithdrawal).reduce((s, bk) => s + (Number(bk.pct) || 0), 0);
+            const wAmt = Math.round(amt * (wPct / 100));
+            if (chk && chk.checked && wAmt > 0) {
+              addPersonalSplitDeposits(wAmt, 'Retiro ' + biz.name, true);
+              showToast('Venta de ' + fmtMoney(amt) + ' registrada y retiro enviado a Finanzas Personales.');
+            } else {
+              biz.pendingWithdrawal = (Number(biz.pendingWithdrawal) || 0) + wAmt;
+              showToast('Venta de ' + fmtMoney(amt) + ' registrada. Retiro acumulado en ' + biz.name + '.');
+            }
+            inp.value = '';
+            saveState(); renderAll();
+          }
+        });
+
+        // Stages editor events
+        document.getElementById('stagesEditorList').addEventListener('input', e => {
+          const i = e.target.dataset.stI;
+          const k = e.target.dataset.stK;
+          if (i === undefined || !k) return;
+          const numKeys = ['startAge','endAge','gustos','reinversion','liquidez','bolsa'];
+          draftStages[i][k] = numKeys.includes(k) ? (Number(e.target.value) || 0) : e.target.value;
+          const st = draftStages[i];
+          const sum = (Number(st.gustos)||0) + (Number(st.reinversion)||0) + (Number(st.liquidez)||0) + (Number(st.bolsa)||0);
+          const b = document.getElementById('stSum-' + i);
+          if (b) { b.textContent = 'Suma: ' + sum + '%'; b.className = 'badge ' + (sum === 100 ? 'badge-green' : 'badge-red'); }
+        });
+        document.getElementById('stagesEditorList').addEventListener('click', e => {
+          const rm = e.target.closest('[data-rm-stage]');
+          if (rm) { draftStages.splice(Number(rm.dataset.rmStage), 1); renderStagesEditor(); }
+        });
+        document.getElementById('btnAddStageRow').addEventListener('click', () => {
+          const last = draftStages[draftStages.length - 1];
+          const sA = last ? last.endAge : 30;
+          draftStages.push({ id: 'etapa-' + Date.now(), name: 'Nueva Etapa', startAge: sA, endAge: sA + 10, desc: '', gustos: 35, reinversion: 15, liquidez: 15, bolsa: 35 });
+          renderStagesEditor();
+        });
+        document.getElementById('btnSaveStages').addEventListener('click', () => {
+          for (let i = 0; i < draftStages.length; i++) {
+            const s = draftStages[i];
+            const sum = (Number(s.gustos)||0) + (Number(s.reinversion)||0) + (Number(s.liquidez)||0) + (Number(s.bolsa)||0);
+            if (sum !== 100) { showToast('La etapa "' + s.name + '" suma ' + sum + '%. Debe sumar 100%.'); return; }
+          }
+          state.stages = draftStages;
+          if (!state.stages.some(s => s.id === state.activeStageId)) state.activeStageId = state.stages[0].id;
+          saveState(); closeModal('modalStages'); renderAll(); showToast('Etapas actualizadas.');
+        });
+
+        // Config save
+        document.getElementById('btnSaveConfig').addEventListener('click', () => {
+          const parts = document.getElementById('cfgCurrency').value.split('|');
+          state.config.title = document.getElementById('cfgTitle').value.trim() || DEFAULT_TITLE;
+          state.config.age = Math.max(14, Math.min(90, Number(document.getElementById('cfgAge').value) || DEFAULT_AGE));
+          state.config.currencyCode = parts[0];
+          state.config.currencySymbol = parts[1];
+          state.config.usdRate = Math.max(0.01, Number(document.getElementById('cfgUsdRate').value) || 1);
+          state.config.gustosCap = Math.max(0, Number(document.getElementById('cfgGustosCap').value) || 0);
+          state.config.overflowTarget = document.getElementById('cfgOverflowTarget').value;
+          saveState(); closeModal('modalConfig'); renderAll(); showToast('Configuración guardada.');
+        });
+
+        // Deposits manual form + table
+        document.getElementById('manualDepositForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const amt = Number(document.getElementById('depAmount').value) || 0;
+          if (amt <= 0) return;
+          const b = document.getElementById('depBucket').value;
+          state.deposits.unshift({
+            id: 'dep-' + Date.now(),
+            date: document.getElementById('depDate').value,
+            month: document.getElementById('depMonth').value,
+            source: document.getElementById('depSource').value.trim(),
+            bucket: b,
+            goalId: b === 'liquidez' ? document.getElementById('depGoalId').value : '',
+            instrument: document.getElementById('depInstrument').value.trim(),
+            amount: amt
+          });
+          document.getElementById('depAmount').value = '';
+          saveState(); renderAll(); showToast('Depósito guardado.');
+        });
+        document.getElementById('filterMonth').addEventListener('change', renderDepositsTab);
+        document.getElementById('filterBucket').addEventListener('change', renderDepositsTab);
+        document.getElementById('depositsTableBody').addEventListener('click', e => {
+          const dl = e.target.closest('[data-del-dep]');
+          if (!dl) return;
+          state.deposits = state.deposits.filter(d => d.id !== dl.dataset.delDep);
+          saveState(); renderAll(); showToast('Depósito eliminado.');
+        });
+
+        // Export / Import / Reset
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const headers = ['Fecha','Mes','Fuente','Cubeta','Instrumento','Monto','Ref_USD'];
+          const rows = state.deposits.map(d => [
+            d.date, d.month, '"' + (d.source||'').replace(/"/g,'""') + '"', d.bucket,
+            '"' + (d.instrument||'').replace(/"/g,'""') + '"', d.amount, Math.round((Number(d.amount)||0)/(Number(state.config.usdRate)||1))
+          ].join(','));
+          downloadFile('registro_depositos.csv', [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+          showToast('CSV descargado.');
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          downloadFile(BACKUP_PREFIX + '.json', JSON.stringify(state, null, 2), 'application/json');
+          showToast('Respaldo JSON descargado.');
+        });
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              state = mergeState(JSON.parse(ev.target.result));
+              saveState(); closeModal('modalBackup'); renderAll();
+              showToast('Respaldo importado y guardado.');
+            } catch (err) { showToast('Archivo JSON inválido.'); }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          state = createCleanState();
+          saveState(); closeModal('modalBackup'); renderAll();
+          showToast('Datos reiniciados.');
+        });
+
+        // PWA Install prompt + Service Worker + Persistent Storage
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          document.getElementById('btnInstallApp').classList.add('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          document.getElementById('installNativeBox').classList.remove('hidden');
+        });
+
+        document.getElementById('btnTriggerNativeInstall').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (res && res.outcome === 'accepted') {
+            closeModal('modalInstall');
+            document.getElementById('btnInstallApp').classList.add('hidden');
+            showToast('¡App instalada en tu dispositivo!');
+          }
+        });
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        // Hydrate from IndexedDB if localStorage was empty
+        idbGet().then(raw => {
+          if (raw && !localStorage.getItem(STORAGE_KEY)) {
+            try {
+              state = mergeState(JSON.parse(raw));
+              localStorage.setItem(STORAGE_KEY, raw);
+              renderAll();
+              updateSaveIndicator('✓ Recuperado');
+            } catch (e) {}
+          }
+        });
+
+        window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+        window.addEventListener('pagehide', () => saveState());
+
+        renderAll();
+        updateSaveIndicator('✓ Listo');
+      });
+    })();
+  </script>
+</body>
+</html>
